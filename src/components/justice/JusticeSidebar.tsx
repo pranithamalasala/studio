@@ -23,8 +23,24 @@ import {
   Download,
   Share2
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { DashboardView } from './JusticeDashboard';
 
-export function JusticeSidebar() {
+interface JusticeSidebarProps {
+  currentView: DashboardView;
+  onViewChange: (view: DashboardView) => void;
+}
+
+export function JusticeSidebar({ currentView, onViewChange }: JusticeSidebarProps) {
+  const { toast } = useToast();
+
+  const handleToolClick = (toolName: string) => {
+    toast({
+      title: `${toolName} initiated`,
+      description: "Processing your request. This action will be logged in the audit trail.",
+    });
+  };
+
   return (
     <Sidebar variant="inset">
       <SidebarHeader className="p-4">
@@ -44,19 +60,31 @@ export function JusticeSidebar() {
           <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton isActive tooltip="Current Dashboard">
+              <SidebarMenuButton 
+                isActive={currentView === 'active'} 
+                onClick={() => onViewChange('active')}
+                tooltip="Current Dashboard"
+              >
                 <LayoutDashboard />
                 <span>Active FIR Analysis</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Case Files">
+              <SidebarMenuButton 
+                isActive={currentView === 'archived'} 
+                onClick={() => onViewChange('archived')}
+                tooltip="Case Files"
+              >
                 <FileStack />
                 <span>Archived Cases</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Recent History">
+              <SidebarMenuButton 
+                isActive={currentView === 'audit'} 
+                onClick={() => onViewChange('audit')}
+                tooltip="Recent History"
+              >
                 <History />
                 <span>Audit Logs</span>
               </SidebarMenuButton>
@@ -68,19 +96,19 @@ export function JusticeSidebar() {
           <SidebarGroupLabel>Tools & Actions</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton>
+              <SidebarMenuButton onClick={() => handleToolClick('Export PDF')}>
                 <Download className="w-4 h-4" />
                 <span>Export PDF Report</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton>
+              <SidebarMenuButton onClick={() => handleToolClick('Email Briefing')}>
                 <Mail className="w-4 h-4" />
                 <span>Email Briefing</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton>
+              <SidebarMenuButton onClick={() => handleToolClick('Secure Share')}>
                 <Share2 className="w-4 h-4" />
                 <span>Secure Share</span>
               </SidebarMenuButton>
@@ -92,13 +120,13 @@ export function JusticeSidebar() {
       <SidebarFooter className="p-4 border-t border-border/50">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton>
+            <SidebarMenuButton onClick={() => handleToolClick('Settings')}>
               <Settings className="w-4 h-4" />
               <span>System Settings</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton>
+            <SidebarMenuButton onClick={() => handleToolClick('Support')}>
               <HelpCircle className="w-4 h-4" />
               <span>Support Center</span>
             </SidebarMenuButton>
